@@ -1,6 +1,6 @@
 ---
 name: engineering-discipline-loop
-version: 1.20.0
+version: 1.21.0
 description: |
   Claude Code 工程紀律執行迴圈。將資深工程師的九步工作紀律包裝成 agent 可自主執行的
   標準化流程，涵蓋完整九步路徑與輕量六步路徑，並內建 harness Pre-flight、狀態持久化、
@@ -13,7 +13,7 @@ description: |
   - 「繼續昨天的任務」「從斷點繼續」（觸發跨 session 續跑模式）
   - 第一次在新專案使用前，先執行本 Skill 的冷啟動流程（見 references/init.md）
 metadata:
-  version: 1.20.0
+  version: 1.21.0
   changelog_pointer: "完整版本歷程見 CHANGELOG.md（同目錄）"
 ---
 
@@ -59,8 +59,19 @@ Step 4/6、Step 7 內文標註）。
 
 偵測當前執行環境：
 
-- **Claude Code** → 輸出 `✅ 環境確認：Claude Code`，繼續 0-A
+- **Claude Code** → 輸出 `✅ 環境確認：Claude Code`，繼續健檢門檻檢查
 - **Chat / Cowork** → MUST 讀取 `references/output-templates.md` 的「0-0：環境不符警告」輸出降級提示後**暫停**；收到「僅規劃」→ 執行 Step 1 EXPLORE + Step 2 PLAN，輸出完整 Plan 後停止，不繼續 Step 3 以後。
+
+**健檢門檻檢查（v1.21.0 新增，純提醒不阻擋）：** 確認環境為 Claude Code 後，順手檢查
+`references/governance.md`「模型升級健檢」門檻是否已超標——讀取 `references/hook-trigger-log.log`
+是否存在且總行數（四類事件合計）≥ 20，以及 `governance.md`「最後確認日期」距今是否 ≥ 6 週，
+兩者任一為真即觸發：
+
+- **兩者皆為否（或 `hook-trigger-log.log` 不存在）** → 不輸出任何提醒，直接繼續 0-A
+- **任一為真** → 在既有環境確認輸出之後，追加讀取 `references/output-templates.md` 的
+  「0-0：健檢門檻提醒」輸出一行提醒，**不暫停**，繼續 0-A（提醒目的是讓第三輪健檢紀錄中
+  「門檻超標數週甚至數倍才被人工提問動觸發」的模式，改成每次啟動 loop 都會被動看到一次；
+  仍由使用者自行決定是否要啟動健檢，本身不分析、不自動產出健檢結論）
 
 ---
 

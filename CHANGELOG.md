@@ -1,5 +1,46 @@
 # Changelog — engineering-discipline-loop
 
+## v1.21.0 (2026-12-09)
+`references/governance.md`'s known-limitations table had flagged, across all
+three periodic health-check rounds so far, that the 20-event/6-week health
+check threshold was purely passive logging with no active notification —
+every round so far was discovered only after a user happened to ask, weeks
+to months past the threshold (round one: 3 days late but found by luck;
+round three: 13 weeks and 132 events late). The governance table's own
+proposed fix direction (a background watcher process) was explicitly left
+unevaluated because it would add a maintained component to logs that are
+otherwise deliberately dependency-free, pure-append files.
+1. Adds a passive, non-blocking threshold check to Step 0-0 right after the
+   Claude Code environment is confirmed: read `hook-trigger-log.log`'s total
+   line count against the existing 20-event combined threshold, and
+   `governance.md`'s "最後確認日期" field against the existing 6-week
+   threshold (both thresholds already existed — this doesn't introduce new
+   numbers, just moves the check point from "only if someone asks" to
+   "every loop start").
+2. When either threshold is crossed, Step 0-0 now reads
+   `references/output-templates.md`'s new "0-0：健檢門檻提醒" template and
+   emits one reminder line. This never pauses the loop and never analyzes
+   or concludes anything about the health check itself — it only surfaces
+   that a check is due, leaving the decision to act on it with the user.
+3. No background process, no new log file, no change to the three logs'
+   existing "non-git, append-only, no analysis" design — this adds a read
+   at an existing decision point (Step 0-0) instead of a new component.
+4. Updates `references/governance.md`'s known-limitations table to mark the
+   passive-health-check-threshold entry resolved, noting the residual
+   limitation: the check only fires when a loop actually starts, so it
+   reduces (but doesn't eliminate) the chance of the threshold being missed
+   — it is not a true background notification.
+5. This change is scoped to Step 0-0 (environment detection), not the
+   full-path Step 1–9 or lite-path L-STEP 1–6 core workflow logic, so per
+   CONTRIBUTING.md's verification process it does not require a full
+   Eval scenario table walkthrough; sanity-checked against E01 and E02
+   (lite and full path entry) to confirm the added check does not alter
+   environment detection's existing pass/fail behavior for either path.
+6. Also fixes `CONTRIBUTING.md`'s own eval-count reference, which still
+   said "currently E01–E25" after v1.20.0 added E26 — the exact kind of
+   reference drift `check-referenced-files.sh` and eval scenario E08 exist
+   to catch, just for a count instead of a filename.
+
 ## v1.20.0 (2026-11-21)
 A third periodic health check (`references/governance.md`, triggered by
 `hook-trigger-log.log` passing 132 events against the 20-event threshold,
