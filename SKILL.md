@@ -1,19 +1,19 @@
 ---
 name: engineering-discipline-loop
-version: 1.21.2
+version: 1.21.3
 description: |
   Claude Code 工程紀律執行迴圈。將資深工程師的九步工作紀律包裝成 agent 可自主執行的
   標準化流程，涵蓋完整九步路徑與輕量六步路徑，並內建 harness Pre-flight、狀態持久化、
   終止條件、rollback 機制。
 
   觸發時機：
-  - Claude Code 直接輸入 `/discipline-loop [任務描述]`
+  - Claude Code 直接輸入 `/engineering-discipline-loop [任務描述]`
   - 「幫我實作 X 功能」「修改 Y 模組」「新增 Z」等 coding 執行任務
   - task-router 判斷為 L0–L3 的 coding 任務並路由至 Code 環境
   - 「繼續昨天的任務」「從斷點繼續」（觸發跨 session 續跑模式）
   - 第一次在新專案使用前，先執行本 Skill 的冷啟動流程（見 references/init.md）
 metadata:
-  version: 1.21.2
+  version: 1.21.3
   changelog_pointer: "完整版本歷程見 CHANGELOG.md（同目錄）"
 ---
 

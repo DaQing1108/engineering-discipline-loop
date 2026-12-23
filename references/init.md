@@ -52,5 +52,5 @@ Hooks：[已存在 / 已建立 / 待建立]
 CLAUDE.md：[已存在 / 已建立 / 待建立]
 .gitignore：[已包含 .loop-state-*.md]
 
-可以開始使用 /discipline-loop 了。
+可以開始使用 /engineering-discipline-loop 了。
 ```

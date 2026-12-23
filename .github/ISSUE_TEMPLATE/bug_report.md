@@ -23,7 +23,7 @@ one, and how does the actual behavior differ from the documented `pass_condition
 
 ## Steps to reproduce
 
-1. Task given to Claude Code: `/discipline-loop ...`
+1. Task given to Claude Code: `/engineering-discipline-loop ...`
 2. Path selected by the agent (full-9 / lite-6 / blocked / resume):
 3. Step at which the divergence occurred:
 4. What happened instead:

@@ -147,5 +147,5 @@ Use the issue templates under `.github/ISSUE_TEMPLATE/`:
 This repo is meant to be used *with* Claude Code — including while developing it.
 If you have `engineering-discipline-loop` installed as a skill, you can dogfood it
 on itself: point Claude Code at this repo and ask it to make a change under
-`/discipline-loop`, though be aware Step 5/6 (hooks, tests) will report "not
+`/engineering-discipline-loop`, though be aware Step 5/6 (hooks, tests) will report "not
 applicable" since this repo has no build or test tooling to hook into.
