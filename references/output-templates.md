@@ -16,7 +16,7 @@
 
 建議行動：
   1. 切換到 Claude Code
-  2. 貼上原始指令：/discipline-loop [你的任務描述]
+  2. 貼上原始指令：/engineering-discipline-loop [你的任務描述]
 
 如果只需要任務規劃（不執行），輸入「僅規劃」繼續。
 ```

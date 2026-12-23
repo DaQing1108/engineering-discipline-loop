@@ -1,5 +1,13 @@
 # Changelog — engineering-discipline-loop
 
+## v1.21.3 (2026-12-23)
+Corrects the command name shown to users. `/discipline-loop` was never a valid
+command: the skill is installed as `engineering-discipline-loop`, so the command
+is `/engineering-discipline-loop`. Text only, no workflow change.
+1. `SKILL.md` trigger list, `references/init.md`, and the environment-mismatch
+   message in `references/output-templates.md`, which tells users what to paste.
+2. `CONTRIBUTING.md` and the bug report template.
+
 ## v1.21.2 (2026-12-23)
 Fixes the Step 0-0 health-check reminder added in v1.21.0, which could turn
 into a permanent false alarm.

@@ -185,13 +185,18 @@ MIT — see [LICENSE](LICENSE)
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Current State
-Last checkpoint: 2026-08-24 12:00
-Phase: v1.17.0 → v1.19.0 同步完成
-Working: 公開鏡像 repo 已與私有 repo 內容一致（entry-check hook 邏輯逐位元組相同、SKILL.md/eval-scenarios.md/governance.md/output-templates.md/CHANGELOG.md/README.md/CLAUDE.md/CONTRIBUTING.md 全部同步），E01–E25 全數驗證通過，已 commit + push 至 GitHub
-Next action: 無待辦——governance.md 已知限制表目前沒有「待評估」狀態的項目
-Blockers: none
+Last checkpoint: 2026-12-23 17:01
+Phase: v1.21.1 → v1.21.3 引用修正、驗證者備援與健檢提醒
+Working: main 為 v1.21.2，CI 通過；v1.21.3（指令名稱修正）在 PR #4，CI 通過、無合併衝突；10 項 hook 自動檢查全過，其餘 eval 場景以文字對照確認
+Next action: 核准或合併 PR #4，再更新本機 main
+Blockers: PR #4 需要審核核准才能合併
 
 ## Checkpoint History
+### 2026-12-23 17:01｜v1.21.1 → v1.21.3 引用修正、驗證者備援與健檢提醒
+- Completed: 修正 mattpocock-skills 引用並新增 Step 7.5 驗證者備援（v1.21.1）；健檢提醒改為只計上次確認後的事件（v1.21.2）；指令名稱更正為 `/engineering-discipline-loop`（v1.21.3，PR #4）；README 新增與 mattpocock/skills 的比較；CI 的 actions/checkout 升至 v7
+- State: PR #1–#3 已合併，main CI 通過；PR #4 CI 通過，待審核；備援驗證實際執行過一次，之後補上的共通規則與健檢提醒尚未在真實任務中執行
+- Next: 核准或合併 PR #4
+
 ### 2026-08-24 12:00｜v1.17.0 → v1.19.0 OSS 鏡像同步
 - Completed: 同步 hooks/discipline-loop-entry-check.js（多子專案 meta-workspace 路徑判斷修復）；同步 SKILL.md/eval-scenarios.md/output-templates.md/governance.md/CHANGELOG.md 版本內容；補齊 README.md/CLAUDE.md/CONTRIBUTING.md 的 E01-E24→E01-E25 引用（含過程中額外發現的 2 處殘留）
 - State: 25/25 eval 場景驗證通過，獨立 code-reviewer subagent 審查 0 CRITICAL/HIGH/MEDIUM，commit `0109aec` 已 push
