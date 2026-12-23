@@ -25,11 +25,13 @@
 - 執行依賴（v1.20.0 新增）：Step 7.5 命中獨立抽樣規則（risk_level L3 或 L2 mod 3 命中）時，
   MUST spawn `Agent(subagent_type="loop-verifier")` 做真正的獨立驗證呼叫——與上一條
   ESCALATE_HUMAN 的「概念借用」不同，這是實際執行呼叫；若你的環境沒有 `loop-verifier`
-  這個 subagent type，Step 7.5 無法完成命中抽樣的任務，比照終止條件機制處理，不可靜默略過
-  抽樣規則直接放行
+  這個 subagent type，依 SKILL.md Step 7.5「驗證者備援」改用 `general-purpose`（v1.21.1 新增）；
+  兩者皆不可用才比照終止條件機制處理，不可靜默略過抽樣規則直接放行
 - 概念借用（非執行依賴）：若你的環境另外安裝了 [mattpocock/skills](https://github.com/mattpocock/skills)，
-  SKILL.md 於 Step 0-B／Step 4／Step 6／Step 7 標註了可借用其 `/tdd`、`/code-review`、
-  `/grill-with-docs` 的技巧作為輔助手法；未安裝該套件不影響本 Skill 完整運作，這些標註
+  SKILL.md 於 Step 0-B／Step 4／Step 6／Step 7／「及時止損」標註了可借用其
+  `mattpocock-skills:grilling`、`mattpocock-skills:tdd`、`mattpocock-skills:code-review`、
+  `mattpocock-skills:diagnosing-bugs` 的技巧作為輔助手法（依 v1.2.0 確認皆可由 agent 呼叫；
+  該套件升版時需複查是否改為僅限使用者呼叫）；未安裝該套件不影響本 Skill 完整運作，這些標註
   只是選用參考，不呼叫該套件的 skill 取代本 loop 的 Step 順序
 
 **v1.17 候選項目（2026-07-07 v1.16.0 規劃時評估後延期）：**

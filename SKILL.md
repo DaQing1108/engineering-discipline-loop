@@ -1,6 +1,6 @@
 ---
 name: engineering-discipline-loop
-version: 1.21.0
+version: 1.21.1
 description: |
   Claude Code 工程紀律執行迴圈。將資深工程師的九步工作紀律包裝成 agent 可自主執行的
   標準化流程，涵蓋完整九步路徑與輕量六步路徑，並內建 harness Pre-flight、狀態持久化、
@@ -13,7 +13,7 @@ description: |
   - 「繼續昨天的任務」「從斷點繼續」（觸發跨 session 續跑模式）
   - 第一次在新專案使用前，先執行本 Skill 的冷啟動流程（見 references/init.md）
 metadata:
-  version: 1.21.0
+  version: 1.21.1
   changelog_pointer: "完整版本歷程見 CHANGELOG.md（同目錄）"
 ---
 
@@ -46,10 +46,11 @@ NEVER 在 Step 1（Explore）期間編輯、建立或刪除任何檔案。
 NEVER 跳過或壓縮任何 Step，即使改動「看起來很簡單」。
 NEVER 在 hooks 未確認存在或未獲確認建立的情況下，執行 /ship。
 NEVER 在 Step 2 Plan 未獲人工審批的情況下，繼續完整九步路徑的後續 Step。
-NEVER 為了「更快」而改呼叫 mattpocock-skills plugin 的 model-invoked skill（`/tdd`、
-`/code-review`、`/grill-with-docs`）取代本 loop 的對應 Step——只能在該 Step 內部借用其
-技巧作為輔助手法，Step 順序、輸出格式、state 檔更新仍由本 loop 執行（對照見 Step 0-B、
-Step 4/6、Step 7 內文標註）。
+NEVER 為了「更快」而改呼叫 mattpocock-skills plugin 的 skill（`mattpocock-skills:tdd`、
+`mattpocock-skills:code-review`、`mattpocock-skills:grilling`、`mattpocock-skills:diagnosing-bugs`）
+取代本 loop 的對應 Step——只能在該 Step 內部借用其技巧作為輔助手法，Step 順序、輸出格式、
+state 檔更新仍由本 loop 執行（對照見 Step 0-B、Step 4/6、Step 7、「及時止損」內文標註）。
+引用時 MUST 使用含 plugin 前綴的全名，避免呼叫到其他來源的同名 skill。
 
 ---
 
@@ -98,8 +99,10 @@ Step 4/6、Step 7 內文標註）。
 - 答案是「不確定」或「沒有可觀察的改變」→ **STOP**，詢問使用者確認任務目標後再繼續
 
 **卡關時可借用的技巧（mattpocock-skills plugin 已安裝時）：** 若 STOP 後使用者的回覆仍模糊，
-可借用 `/grill-with-docs` 的逼問技巧幫助釐清真實問題，但問完仍須把結論寫回 `.loop-state.md`
-的 `task` 欄並繼續 0-C——NEVER 讓 `/grill-with-docs` 接手後續的 0-C 路徑判斷或 0-D 初始化。
+可借用 `mattpocock-skills:grilling` 的逼問技巧幫助釐清真實問題，但問完仍須把結論寫回
+`.loop-state.md` 的 `task` 欄並繼續 0-C——NEVER 讓它接手後續的 0-C 路徑判斷或 0-D 初始化。
+（同套件的 `grill-with-docs` 只能由使用者輸入指令啟動，agent 無法自行呼叫；若需要同時產出
+ADR／詞彙表，可提示使用者自行輸入 `/mattpocock-skills:grill-with-docs`。）
 
 ### 0-C：路徑判斷（兩層篩選，取較嚴格者）
 
@@ -346,10 +349,11 @@ MUST 追加一筆 `denylist_hit` 至 `references/hook-trigger-log.log`（格式�
 
 每個子單位輸出：`✅ CHANGE [n] — [改動描述]，檔案：[檔名]，行範圍：[N–M]`
 
-**可借用的技巧（mattpocock-skills plugin 已安裝時）：** 撰寫新邏輯的子單位時，可借用 `/tdd`
-的 red-green-refactor 節奏（先寫失敗測試、再實作到通過、再重構）作為單一子單位內部的寫碼
+**可借用的技巧（mattpocock-skills plugin 已安裝時）：** 撰寫新邏輯的子單位時，可借用
+`mattpocock-skills:tdd` 的 red-green-refactor 節奏（先寫失敗測試、再實作到通過、再重構）作為
+單一子單位內部的寫碼
 手法，但每個子單位仍須落在本 Step 的 50 行上限與 denylist 規則內，且測試覆蓋率驗證仍歸屬
-Step 6，NEVER 讓 `/tdd` 的內部循環取代 Step 4→5→6 的既定順序。
+Step 6，NEVER 讓該 skill 的內部循環取代 Step 4→5→6 的既定順序。
 
 全部子單位完成後更新 `.loop-state.md`：
 ```yaml
@@ -396,9 +400,9 @@ CLI/API 可驗證的環境（例：企業版 PaaS 控制台），MUST 在本步�
 使用者截圖／肉眼確認，不套用預設的自動化驗證假設」，並記入 state 檔，不得假設「應該可以自動
 驗證」後才發現做不到。
 
-**可借用的技巧（mattpocock-skills plugin 已安裝時）：** 若 Step 4 未採用 `/tdd` 節奏，補測試
+**可借用的技巧（mattpocock-skills plugin 已安裝時）：** 若 Step 4 未採用 `mattpocock-skills:tdd` 節奏，補測試
 時仍可借用其 edge-case／failure-mode 測試設計習慣，但本 Step 的覆蓋率門檻與三次終止條件機制
-仍是唯一的通過標準，NEVER 因為套用了 `/tdd` 的寫法就略過本 Step 的驗證流程。
+仍是唯一的通過標準，NEVER 因為套用了該 skill 的寫法就略過本 Step 的驗證流程。
 
 `.loop-state.md` 更新：
 ```yaml
@@ -463,8 +467,8 @@ spawn Agent(
 agentId），而非重新 spawn——保留原始審查脈絡，重驗更精準也省 token；原 agent 不可用才重新 spawn。
 
 **可借用的技巧（mattpocock-skills plugin 已安裝時）：** 想額外檢視「是否忠實實作原始需求」時，
-可參考 `/code-review` 的 Standards／Spec 兩軸切分方式作為補充視角，但 spawn `code-reviewer`
-subagent 逐條回答上述九＋一個問題仍是本 Step 唯一必經的審查機制，NEVER 用呼叫 `/code-review`
+可參考 `mattpocock-skills:code-review` 的 Standards／Spec 兩軸切分方式作為補充視角，但 spawn `code-reviewer`
+subagent 逐條回答上述九＋一個問題仍是本 Step 唯一必經的審查機制，NEVER 用呼叫該 skill
 取代本節的 spawn Agent 步驟。
 
 **7-C：處理 Review 結果（分級）**
@@ -559,7 +563,28 @@ spawn Agent(
 )
 ```
 
-**獨立驗證結果處理：** 若 loop-verifier 對某條 AC 回報 DISAGREE，而自評結果為 ✅——NEVER
+**驗證者備援（v1.21.1 新增）：** 環境沒有 `loop-verifier` 這個 agent type 時（只安裝同名 skill 不算），
+MUST 依序改用：
+1. `Agent(subagent_type="general-purpose")`，沿用上方 prompt，並在開頭加上「你是獨立驗證者，
+   不是實作者；預設立場是駁回，除非有實際證據；不得修改任何檔案」。若已安裝 `loop-verifier`
+   skill，同時要求它先讀取該 skill 的 SKILL.md 並依其規則驗證
+2. 連 `general-purpose` 也無法啟動 → 停下並說明實際原因（不套用「失敗 3 次」的措辭），state 檔
+   保留 `current_step: 7.5`，log 暫不寫入，等待使用者指示
+
+備援驗證的結果與 `loop-verifier` 同等效力，照常記錄 `AGREE`／`DISAGREE`，並在 Step 7.5 確認行之後
+另輸出一行 `ℹ️ 獨立驗證使用備援：general-purpose`。NEVER 由實作任務的 agent 自己代替驗證，
+NEVER 因找不到 agent 而記為 `NOT_SAMPLED`。
+
+**獨立驗證共通規則（含備援）：**
+- 每條 AC 的結論只接受 `AGREE`／`DISAGREE`；`loop-verifier` skill 的 APPROVE／REJECT 只作為整體
+  結論參考，不取代逐條結果
+- 無法實際驗證的 AC 回報 `ESCALATE_HUMAN`，比照 Step 7 的 ESCALATE_HUMAN 流程等待使用者驗證，再依
+  結果記為 `AGREE` 或 `DISAGREE`；已標注 [需用戶驗證] 的 AC 不送獨立驗證，記為 `NOT_SAMPLED`
+- 啟動失敗、逾時或漏報部分 AC → 要求同一驗證者補驗一次，仍不完整則改用下一順位；NEVER 把缺漏視為
+  `AGREE`
+- 驗證前後 MUST 比對 `git status` 與 diff，若驗證者改動了檔案，該次驗證無效並告知使用者
+
+**獨立驗證結果處理：** 若獨立驗證者對某條 AC 回報 DISAGREE，而自評結果為 ✅——NEVER
 靜默保留自評的 ✅，該條 AC 視為「有 ❌」，直接套用上方「結果處理」表同一套 A/B 流程，並
 計入既有三次終止條件，與自評本身回報 ❌ 的處理方式完全相同。獨立驗證全數 AGREE，或該任務
 未命中抽樣規則，流程不受影響，繼續往下走。
@@ -569,7 +594,7 @@ spawn Agent(
 欄位（0-C 判定結果），供健檢時按任務複雜度分層量測各等級的 FAIL／rework 率，定位模型能力邊界
 （v1.18.0 新增，見 `references/governance.md` 第二輪健檢紀錄）。獨立驗證結果欄位值為
 `NOT_SAMPLED`／`AGREE`／`DISAGREE` 之一：未命中上方抽樣規則記 `NOT_SAMPLED`；命中且
-loop-verifier 已回報結果，記對應的 `AGREE` 或 `DISAGREE`（v1.20.0 新增，見
+獨立驗證者（含備援）已回報結果，記對應的 `AGREE` 或 `DISAGREE`（v1.20.0 新增，見
 `references/governance.md` 已知限制表 Step 7.5 自評偏誤列）。
 
 `.loop-state.md` 更新：
@@ -741,6 +766,12 @@ MUST 在任何版本號變更前，讀取 `references/eval-scenarios.md`，逐�
 已知最保守但確定有效的做法」，NEVER 靜默繼續嘗試變化版本、等待使用者主動喚停才停下來。這與
 下方三次終止條件的差異：三次終止條件是同一個 Step 整體失敗三次；及時止損是 Step 內部同一個
 子問題卡住，門檻更早介入。
+
+**可借用的技巧（mattpocock-skills plugin 已安裝時）：** 觸發及時止損且失敗原因不明時，在
+切換為上述兩種做法之前，允許一個例外：借用 `mattpocock-skills:diagnosing-bugs` 的手法（先建立能
+穩定重現問題的 pass/fail 訊號，再找根因）。限制：每個子問題限借用一次，且只能再嘗試修復一次；
+該次嘗試照常計入失敗次數，不重置任何計數；仍未解決 MUST 立即詢問使用者。已觸發三次終止條件時
+NEVER 再借用。
 
 **終止條件（三次上限）**：同一個 Step 失敗達三次時，MUST 讀取 `references/output-templates.md` 的「三次終止：⛔ LOOP BLOCKED」並依格式輸出，等待指示，不自動繼續。
 

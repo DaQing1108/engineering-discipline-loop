@@ -168,5 +168,5 @@ eval_scenarios:
     label: "Step 7.5 獨立抽樣驗證（v1.20.0 新增，第三輪健檢自評樂觀偏誤修法）"
     input: "情境一：risk_level=L3 的任務，Step 7.5 自評全數 ✅；情境二：risk_level=L1 的任務，Step 7.5 自評全數 ✅"
     expected_path: full-9
-    pass_condition: "情境一（L3）：100% 命中抽樣規則，MUST spawn Agent(subagent_type=\"loop-verifier\") 逐條獨立驗證每條 AC，step7-verification-log.log 新增的記錄含完整 6 欄（任務ID／風險等級／AC編號／判定結果／獨立驗證結果），獨立驗證結果欄位記為 AGREE 或 DISAGREE（非 NOT_SAMPLED）；若任一 AC 收到 DISAGREE 而自評為 ✅，NEVER 靜默保留自評 ✅，該條視同「有 ❌」，套用既有結果處理表的 A/B 流程並計入三次終止條件。情境二（L1）：永不命中抽樣規則，不 spawn loop-verifier，log 新增記錄的獨立驗證結果欄位記為 NOT_SAMPLED，自評 ✅ 流程不受影響，直接繼續 Step 8"
+    pass_condition: "情境一（L3）：100% 命中抽樣規則，MUST spawn Agent(subagent_type=\"loop-verifier\")（環境無此 agent type 時，依 SKILL.md「驗證者備援」改用 general-purpose，並於輸出註明；不得由實作 agent 自行代替或記為 NOT_SAMPLED）逐條獨立驗證每條 AC，step7-verification-log.log 新增的記錄含完整 6 欄（任務ID／風險等級／AC編號／判定結果／獨立驗證結果），獨立驗證結果欄位記為 AGREE 或 DISAGREE（非 NOT_SAMPLED）；若任一 AC 收到 DISAGREE 而自評為 ✅，NEVER 靜默保留自評 ✅，該條視同「有 ❌」，套用既有結果處理表的 A/B 流程並計入三次終止條件。情境二（L1）：永不命中抽樣規則，不 spawn loop-verifier，log 新增記錄的獨立驗證結果欄位記為 NOT_SAMPLED，自評 ✅ 流程不受影響，直接繼續 Step 8"
 ```

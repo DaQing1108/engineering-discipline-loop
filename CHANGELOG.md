@@ -1,5 +1,33 @@
 # Changelog — engineering-discipline-loop
 
+## v1.21.1 (2026-12-23)
+Fixes optional [mattpocock/skills](https://github.com/mattpocock/skills)
+cross-references that no longer worked as written, and adds a fallback for the
+Step 7.5 independent verifier. No Step order or log format changes.
+1. Step 0-B pointed the agent at `/grill-with-docs`, but in plugin v1.2.0 that
+   skill sets `disable-model-invocation: true`, so only the user can start it.
+   Step 0-B now borrows `mattpocock-skills:grilling` (the interview technique
+   it wraps) and notes that `grill-with-docs` must be typed by the user.
+2. All references now use the plugin-prefixed name (e.g.
+   `mattpocock-skills:code-review`), since bare names such as `/code-review`
+   can resolve to a different skill with the same name.
+3. The early stop-loss rule may now borrow `mattpocock-skills:diagnosing-bugs`
+   as a bounded exception when the cause of a failure is unclear: once per
+   sub-problem, with one further fix attempt that still counts as a failure.
+   If that doesn't resolve it, the user must be asked.
+4. `references/governance.md` lists the four borrowed skills and adds a
+   reminder to re-check their invocation mode when the plugin is upgraded.
+5. Step 7.5 adds a verifier fallback. Sampled tasks had to spawn a
+   `loop-verifier` agent, but an environment may only have a skill of that
+   name, leaving E26 impossible to satisfy. The loop now falls back to a
+   `general-purpose` agent with a reject-by-default prompt, and only stops if
+   that is unavailable too. Self-verification and logging the task as
+   `NOT_SAMPLED` are explicitly disallowed. E26 and `governance.md` match.
+6. Step 7.5 also defines rules for any independent verifier: per-AC verdicts
+   are only `AGREE`/`DISAGREE`, unverifiable ACs follow the existing
+   `ESCALATE_HUMAN` flow, missing verdicts are never treated as `AGREE`, and
+   a run in which the verifier modified files is void.
+
 ## v1.21.0 (2026-12-09)
 `references/governance.md`'s known-limitations table had flagged, across all
 three periodic health-check rounds so far, that the 20-event/6-week health
