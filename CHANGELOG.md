@@ -1,5 +1,17 @@
 # Changelog — engineering-discipline-loop
 
+## v1.21.2 (2026-12-23)
+Fixes the Step 0-0 health-check reminder added in v1.21.0, which could turn
+into a permanent false alarm.
+1. The reminder compared the total line count of `hook-trigger-log.log` with
+   the 20-event threshold. That log is append-only and is never reset by a
+   health check, so once it passed 20 lines the reminder would fire on every
+   loop start. It now counts only events dated after "最後確認日期" in
+   `references/governance.md`. The 20-event and 6-week thresholds are unchanged.
+2. The reminder template in `references/output-templates.md` and the matching
+   row in `references/governance.md` use the same wording.
+3. `CLAUDE.md` still gave the eval range as E01-E25; it is now E01-E26.
+
 ## v1.21.1 (2026-12-23)
 Fixes optional [mattpocock/skills](https://github.com/mattpocock/skills)
 cross-references that no longer worked as written, and adds a fallback for the

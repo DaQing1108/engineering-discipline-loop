@@ -1,6 +1,6 @@
 ---
 name: engineering-discipline-loop
-version: 1.21.1
+version: 1.21.2
 description: |
   Claude Code 工程紀律執行迴圈。將資深工程師的九步工作紀律包裝成 agent 可自主執行的
   標準化流程，涵蓋完整九步路徑與輕量六步路徑，並內建 harness Pre-flight、狀態持久化、
@@ -13,7 +13,7 @@ description: |
   - 「繼續昨天的任務」「從斷點繼續」（觸發跨 session 續跑模式）
   - 第一次在新專案使用前，先執行本 Skill 的冷啟動流程（見 references/init.md）
 metadata:
-  version: 1.21.1
+  version: 1.21.2
   changelog_pointer: "完整版本歷程見 CHANGELOG.md（同目錄）"
 ---
 
@@ -65,8 +65,9 @@ state 檔更新仍由本 loop 執行（對照見 Step 0-B、Step 4/6、Step 7、
 
 **健檢門檻檢查（v1.21.0 新增，純提醒不阻擋）：** 確認環境為 Claude Code 後，順手檢查
 `references/governance.md`「模型升級健檢」門檻是否已超標——讀取 `references/hook-trigger-log.log`
-是否存在且總行數（四類事件合計）≥ 20，以及 `governance.md`「最後確認日期」距今是否 ≥ 6 週，
-兩者任一為真即觸發：
+是否存在，且日期**晚於** `governance.md`「最後確認日期」的事件（四類合計）≥ 20 筆，以及該日期
+距今是否 ≥ 6 週，兩者任一為真即觸發（NEVER 用 log 總行數判斷：log 只增不減，健檢後不歸零，
+會變成每次都誤報；v1.21.2 修正）：
 
 - **兩者皆為否（或 `hook-trigger-log.log` 不存在）** → 不輸出任何提醒，直接繼續 0-A
 - **任一為真** → 在既有環境確認輸出之後，追加讀取 `references/output-templates.md` 的
