@@ -75,7 +75,7 @@ register them in `settings.json`.
 Inside a Claude Code session:
 
 ```
-/discipline-loop Add rate limiting to the /api/upload endpoint
+/engineering-discipline-loop Add rate limiting to the /api/upload endpoint
 ```
 
 The skill also triggers implicitly on phrasing like "implement X", "modify Y module",
@@ -85,7 +85,7 @@ an L0–L3 coding task to you. See `SKILL.md` for the full trigger list.
 ### Full path vs. lite path, in practice
 
 ```
-/discipline-loop Fix typo on the login page
+/engineering-discipline-loop Fix typo on the login page
 ```
 → Small, single-module, no schema/architecture impact → **lite 6-step path**.
 Explore (≤3 files) → Change (≤50 lines) → 5-question Quick Check → Test the
@@ -93,7 +93,7 @@ affected module → Verify diff is clean → Hooks quick check → Ship. No appr
 stop in the middle — the whole thing can complete unattended if nothing fails.
 
 ```
-/discipline-loop Add an audio pre-processing module to the STT pipeline
+/engineering-discipline-loop Add an audio pre-processing module to the STT pipeline
 ```
 → New feature, cross-module → **full 9-step path**. Step 1 (Explore) is read-only;
 Step 2 (Plan) always stops and waits for you to reply "proceed" before any file is
@@ -105,10 +105,45 @@ Both paths refuse to run `/ship` without confirmed git hooks, and both persist
 progress to a `.loop-state-*.md` file so a dropped session can resume from the
 exact step it stopped at.
 
+## Compared with mattpocock/skills
+
+[mattpocock/skills](https://github.com/mattpocock/skills) is a separate, optional
+plugin. The two solve different problems and work well together: this skill checks
+that **every step of the process happened**, while Matt Pocock's skills teach **how
+to do individual steps well**. (Compared against plugin v1.2.0.)
+
+| | engineering-discipline-loop | mattpocock/skills |
+|---|---|---|
+| Form | One end-to-end workflow (9-step or 6-step) | 22 small skills, used one at a time |
+| Main goal | Controlled, traceable, stoppable changes | Better requirements, design, tests, and debugging |
+| Enforcement | Instructions, plus four optional hooks (two can block a tool call) | Instructions |
+| Risk control | L0–L4 levels, path denylist, 3-failure stop | No shared risk levels |
+| Resuming work | Automatic, from `.loop-state-*.md` | Manual, with `handoff` |
+| Verification | Independent review, per-AC checks, sampled re-verification | `code-review` checks standards and spec in parallel |
+| Invocation | Triggered by coding tasks | 9 can be invoked by the agent, 13 only by the user |
+| Main cost | Fixed overhead, even on small tasks | You choose the right skill at the right time |
+
+Which one to use:
+
+| Situation | Use |
+|---|---|
+| The idea is still vague | `grill-with-docs` (user-invoked) |
+| Comparing module designs or trying a prototype | `codebase-design`, `prototype` |
+| Changing code | `engineering-discipline-loop` |
+| Stuck on requirements, tests, or a bug during a loop | Stay in the loop and borrow the matching skill |
+
+The loop already marks where it can borrow `grilling`, `tdd`, `code-review`, and
+`diagnosing-bugs`. They never replace a loop step, and the loop works fully without
+the plugin installed.
+
+Avoid running two main workflows on the same task. For example, `implement` also goes
+from coding through review to commit, so combining it with the loop duplicates the
+review and can bypass the loop's acceptance checks.
+
 ## Reference Material
 
-- [`references/eval-scenarios.md`](references/eval-scenarios.md) — the twenty-five
-  manual eval scenarios (E01–E25) used to validate the skill's actual behavior
+- [`references/eval-scenarios.md`](references/eval-scenarios.md) — the twenty-six
+  manual eval scenarios (E01–E26) used to validate the skill's actual behavior
   before every version bump (there is no automated test runner for this — see
   [CONTRIBUTING.md](CONTRIBUTING.md))
 - [`references/governance.md`](references/governance.md) — ownership, optional
@@ -125,7 +160,7 @@ exact step it stopped at.
   `.loop-state-*.md` schema, filename convention, lifecycle, and change boundaries
 - [`references/quality-standards.md`](references/quality-standards.md) — the
   three-tier delivery quality bar and the pre-ship self-review checklist
-- [`CHANGELOG.md`](CHANGELOG.md) — full version history, v1.0.0 through v1.16.0
+- [`CHANGELOG.md`](CHANGELOG.md) — full version history, from v1.0.0 to the current release
 
 ## Using with Claude Code
 
